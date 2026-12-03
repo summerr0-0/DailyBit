@@ -96,8 +96,26 @@ model Bit {
   rebits   Rebit[]
   likes    Like[]
   comments Comment[]
+  images   BitImage[]
 
   @@map("bits")
+}
+
+/// Bit에 붙인 이미지 (spec: bit-images). data는 WebP 바이트 — 목록 조회에서는 읽지 않는다(전역 omit).
+model BitImage {
+  id        String   @id @default(cuid())
+  bitId     String
+  bit       Bit      @relation(fields: [bitId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mime      String   @default("image/webp")
+  width     Int
+  height    Int
+  alt       String   @default("") @db.VarChar(200)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([bitId, order])
+  @@map("bit_images")
 }
 
 model Rebit {

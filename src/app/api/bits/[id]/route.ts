@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { deleteBit, toggleBitPin, toggleBitPrivate, updateBitContent, BIT_MAX_LENGTH } from "@/lib/bits";
+import { deleteBit, setBitPrivate, toggleBitPin, toggleBitPrivate, updateBitContent, BIT_MAX_LENGTH } from "@/lib/bits";
 import { requireAuth } from "@/lib/auth";
 
 export async function PATCH(
@@ -13,10 +13,12 @@ export async function PATCH(
 
   let action = "pin";
   let content: unknown;
+  let value: unknown;
   try {
-    const body = (await request.json()) as { action?: string; content?: unknown };
+    const body = (await request.json()) as { action?: string; content?: unknown; value?: unknown };
     if (body.action) action = body.action;
     content = body.content;
+    value = body.value;
   } catch { /* no body — default to "pin" for backwards compat */ }
 
   // 본문 수정 (Thread 편집, 사용자 요청 2026-11-20)
@@ -30,7 +32,8 @@ export async function PATCH(
   }
 
   if (action === "private") {
-    const found = await toggleBitPrivate(id);
+    // value(true/false)가 있으면 그 값으로, 없으면 지금처럼 토글
+    const found = typeof value === "boolean" ? await setBitPrivate(id, value) : await toggleBitPrivate(id);
     if (!found) return NextResponse.json({ error: "Bit not found." }, { status: 404 });
     return NextResponse.json({ ok: true });
   }

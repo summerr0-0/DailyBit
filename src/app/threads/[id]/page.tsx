@@ -6,6 +6,7 @@ import { isLoggedIn } from "@/lib/auth";
 import { getBacklinks, getLinkTargets } from "@/lib/link-targets";
 import { pickLinks } from "@/lib/wiki-links";
 import { EditableBitContent, ThreadTitle } from "@/components/threads/ThreadEditors";
+import { BitImages } from "@/components/bits/BitImages";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -119,6 +120,7 @@ export default async function ThreadPage({ params }: Props) {
                       })}
                     </p>
                     <EditableBitContent bitId={bit.id} content={bit.content} editable={owner} links={pageLinks} />
+                    <BitImages bitId={bit.id} images={bit.images} editable={owner} canAdd={owner} />
                     {bit.tags.length > 0 && (
                       <div style={{ marginTop: "10px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
                         {bit.tags.map((tag) => (

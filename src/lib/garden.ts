@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { IMAGE_SELECT } from "@/lib/images";
 import { DEV_USER, toRelativeLabel, type BitWithAuthor } from "@/lib/bits";
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -202,6 +203,7 @@ export async function getBitsByDateKST(dateKey: string, includePrivate = false):
       author: { select: { id: true, nickname: true, image: true } },
       thread: { select: { id: true, title: true } },
       _count: { select: { likes: true, rebits: true, comments: true } },
+      images: IMAGE_SELECT,
     },
   });
 

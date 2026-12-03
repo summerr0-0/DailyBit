@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ensureDevUser } from "@/lib/bits";
+import { IMAGE_SELECT, type BitImageView } from "@/lib/images";
 
 export type ThreadSummary = {
   id: string;
@@ -17,6 +18,7 @@ export type ThreadWithBits = {
     tags: string[];
     aiCollab: "NONE" | "HINT" | "LED";
     createdAt: Date;
+    images: BitImageView[];
   }[];
 };
 
@@ -88,6 +90,7 @@ export async function getThread(id: string, includePrivate = false): Promise<Thr
           tags: true,
           aiCollab: true,
           createdAt: true,
+          images: IMAGE_SELECT,
         },
       },
     },
