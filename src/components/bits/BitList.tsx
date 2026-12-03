@@ -35,7 +35,7 @@ export async function BitList({ filterTags = [], isLoggedIn = false, includePriv
             <BitCard bit={item.bit} isLoggedIn={isLoggedIn} links={links} />
             {isLoggedIn && (
               <div style={{ position: "absolute", right: "12px", top: "12px" }}>
-                <BitActionsMenu bitId={item.bit.id} pinned={item.bit.pinned} isPrivate={item.bit.private} />
+                <BitActionsMenu bitId={item.bit.id} pinned={item.bit.pinned} isPrivate={item.bit.private} imageCount={item.bit.images.length} />
               </div>
             )}
           </div>

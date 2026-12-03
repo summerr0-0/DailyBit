@@ -6,6 +6,7 @@ import { RebitButton } from "./RebitButton";
 import { LikeButton } from "./LikeButton";
 import { CommentSection } from "./CommentSection";
 import { ThreadReplyButton } from "./ThreadReplyButton";
+import { BitImages } from "./BitImages";
 
 type Props = { bit: BitWithAuthor; isLoggedIn?: boolean; links?: LinkTargets };
 
@@ -55,6 +56,8 @@ export function BitCard({ bit, isLoggedIn = false, links }: Props) {
       <p style={{ marginTop: "5px", fontSize: "15.5px", lineHeight: 1.68, color: "#33302A", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
         {renderBitContent(bit.content, links)}
       </p>
+
+      <BitImages bitId={bit.id} images={bit.images} editable={isLoggedIn} />
 
       {/* Action bar — flex-wrap so comment panel falls to next row */}
       <div style={{

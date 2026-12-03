@@ -1,3 +1,4 @@
+import { IMAGE_SELECT } from "@/lib/images";
 import { prisma } from "@/lib/prisma";
 import { DEV_USER, toRelativeLabel, type BitWithAuthor } from "@/lib/bits";
 
@@ -28,6 +29,7 @@ type BitForFeed = {
   author: { id: string; nickname: string; image: string | null };
   _count: { rebits: number };
   rebits: { id: string }[];
+  images: BitWithAuthor["images"];
 };
 
 function toFeedBit(b: BitForFeed): BitWithAuthor {
@@ -44,6 +46,7 @@ function toFeedBit(b: BitForFeed): BitWithAuthor {
     likeCount: 0,
     rebitCount: b._count.rebits,
     commentCount: 0,
+    images: b.images,
   };
 }
 
@@ -71,6 +74,7 @@ export async function getFeed(): Promise<FeedItem[]> {
     _count: { select: { rebits: true } },
     private: true,
     rebits: { where: { userId: myId }, select: { id: true } },
+    images: IMAGE_SELECT,
   } as const;
 
   const [bitRows, rebitRows] = await Promise.all([

@@ -76,7 +76,7 @@ export default async function TagPage({
                     <BitCard bit={bit} isLoggedIn={loggedIn} links={links} />
                     {loggedIn && (
                       <div style={{ position: "absolute", right: "12px", top: "12px" }}>
-                        <BitActionsMenu bitId={bit.id} pinned={bit.pinned} isPrivate={bit.private} />
+                        <BitActionsMenu bitId={bit.id} pinned={bit.pinned} isPrivate={bit.private} imageCount={bit.images.length} />
                       </div>
                     )}
                   </div>

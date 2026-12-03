@@ -1,17 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ACCEPT_IMAGES, uploadMany } from "@/lib/client-image";
+import { MAX_IMAGES_PER_BIT } from "@/lib/image-view";
 import { useRouter } from "next/navigation";
 import { Menu } from "@base-ui/react/menu";
 import { MoreHorizontal } from "lucide-react";
 
-type Props = { bitId: string; pinned?: boolean; isPrivate?: boolean };
+type Props = { bitId: string; pinned?: boolean; isPrivate?: boolean; imageCount?: number };
 
-export function BitActionsMenu({ bitId, pinned = false, isPrivate = false }: Props) {
+export function BitActionsMenu({ bitId, pinned = false, isPrivate = false, imageCount = 0 }: Props) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
   const [pinning, setPinning] = useState(false);
   const [privating, setPrivating] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const room = Math.max(0, MAX_IMAGES_PER_BIT - imageCount);
+
+  // 이미 쓴 Bit에 이미지 붙이기 (spec: bit-images D3)
+  async function handleFiles(files: FileList | null) {
+    if (!files?.length || uploading) return;
+    setUploading(true);
+    const { messages } = await uploadMany(bitId, Array.from(files), room);
+    setUploading(false);
+    if (fileInput.current) fileInput.current.value = "";
+    if (messages.length) window.alert(messages.join("\n"));
+    router.refresh();
+  }
 
   async function handleDelete() {
     if (deleting) return;
@@ -59,6 +75,8 @@ export function BitActionsMenu({ bitId, pinned = false, isPrivate = false }: Pro
   }
 
   return (
+    <>
+    <input ref={fileInput} type="file" accept={ACCEPT_IMAGES} multiple hidden aria-label="Add images" onChange={(e) => void handleFiles(e.target.files)} />
     <Menu.Root>
       <Menu.Trigger
         aria-label="Bit menu"
@@ -76,6 +94,15 @@ export function BitActionsMenu({ bitId, pinned = false, isPrivate = false }: Pro
             >
               {isPrivate ? "Make public" : "Make private"}
             </Menu.Item>
+            {room > 0 && (
+              <Menu.Item
+                onClick={() => fileInput.current?.click()}
+                disabled={uploading}
+                className="cursor-pointer select-none px-3 py-2 text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted"
+              >
+                {uploading ? "Uploading..." : "Add image"}
+              </Menu.Item>
+            )}
             <Menu.Item
               onClick={handlePin}
               disabled={pinning}
@@ -94,5 +121,6 @@ export function BitActionsMenu({ bitId, pinned = false, isPrivate = false }: Pro
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
+    </>
   );
 }

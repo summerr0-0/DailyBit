@@ -20,6 +20,7 @@ const base: BitWithAuthor = {
   rebitCount: 0,
   commentCount: 0,
   author: { id: "user-1", nickname: "testuser", image: null },
+  images: [],
 };
 
 function bitWith(content: string, tags: string[] = []): BitWithAuthor {
@@ -190,5 +191,25 @@ describe("code blocks and mermaid", () => {
     const { container } = render(<p>{renderBitContent("```java\nint x = 1; // **not bold**\n```")}</p>);
     expect(container.querySelector("code")?.textContent).toBe("int x = 1; // **not bold**");
     expect(container.querySelector("strong")).toBeNull();
+  });
+});
+
+describe("BitCard images", () => {
+  const img = (id: string, alt = "") => ({ id, width: 800, height: 600, alt });
+  it("이미지가 없으면 이미지 영역이 없다", () => {
+    render(<BitCard bit={base} />);
+    expect(screen.queryByTestId("bit-images")).toBeNull();
+  });
+  it("이미지를 /api/images 주소로 그리고 빈 alt는 Image", () => {
+    render(<BitCard bit={{ ...base, images: [img("a"), img("b", "exam screen")] }} />);
+    const imgs = screen.getAllByRole("img");
+    expect(imgs.map((i) => i.getAttribute("src"))).toEqual(["/api/images/a", "/api/images/b"]);
+    expect(imgs.map((i) => i.getAttribute("alt"))).toEqual(["Image", "exam screen"]);
+  });
+  it("오너에게만 Remove 버튼", () => {
+    const { rerender } = render(<BitCard bit={{ ...base, images: [img("a")] }} />);
+    expect(screen.queryByRole("button", { name: "Remove image" })).toBeNull();
+    rerender(<BitCard bit={{ ...base, images: [img("a")] }} isLoggedIn />);
+    expect(screen.getByRole("button", { name: "Remove image" })).toBeTruthy();
   });
 });

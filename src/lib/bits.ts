@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { parseTags } from "@/lib/tags";
+import { IMAGE_SELECT, type BitImageView } from "@/lib/images";
 
 // auth 도입 전까지 모든 Bit·Rebit는 이 고정 dev 유저로 귀속된다 (spec: bit-compose D1).
 export const DEV_USER = {
@@ -34,6 +35,7 @@ export type BitWithAuthor = {
   likeCount: number;
   rebitCount: number;
   commentCount: number;
+  images: BitImageView[];
   author: {
     id: string;
     nickname: string;
@@ -64,6 +66,7 @@ type BitRow = {
   createdAt: Date;
   author: { id: string; nickname: string; image: string | null };
   _count: { likes: number; rebits: number; comments: number };
+  images: BitImageView[];
 };
 
 function toBitWithAuthor({ createdAt, _count, thread, ...rest }: BitRow): BitWithAuthor {
@@ -89,6 +92,7 @@ const BIT_SELECT = {
   // 공개 Bit 수만 센다 — 비공개 Bit의 존재가 방문자에게 드러나지 않게 (Gemini #1)
   thread: { select: { id: true, title: true, _count: { select: { bits: { where: { private: false } } } } } },
   _count: { select: { likes: true, rebits: true, comments: true } },
+  images: IMAGE_SELECT,
 } as const;
 
 /**
@@ -326,6 +330,12 @@ export async function toggleBitPrivate(id: string): Promise<boolean> {
   if (!bit) return false;
   await prisma.bit.update({ where: { id }, data: { private: !bit.private } });
   return true;
+}
+
+/** 공개 여부를 정한 값으로 (토글 아님 — 이미지 올린 뒤 공개 전환용, spec: bit-images). 대상이 없으면 false. */
+export async function setBitPrivate(id: string, value: boolean): Promise<boolean> {
+  const { count } = await prisma.bit.updateMany({ where: { id }, data: { private: value } });
+  return count > 0;
 }
 
 /** Bit의 pinned 상태를 토글한다. 대상이 없으면 false 반환. */
